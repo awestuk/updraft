@@ -6,6 +6,14 @@ Download [index.html](index.html) and open the saved file in a modern browser. I
 
 ![An air parcel in cloud over the valley, with its dew point and the surrounding temperature](docs/updraft.jpg)
 
+## How a cloud forms
+
+On first opening, follow a pocket of air from a sunlit field to the top of a fair-weather cumulus. Predict what happens at 1,000 ft, then watch for two different temperature matches. The parcel reaching its dew point marks cloud base. Matching the outside temperature ends the modelled ascent.
+
+Use **Intro** to replay the lesson without changing the simulator. Pause the animation or drag the timeline to examine a step. With reduced motion enabled, each step opens on its final frame. The browser remembers dismissal locally when storage is available. The standalone URL fragment `#intro` always opens the lesson.
+
+The close-up exaggerates changes in molecular speed. Colours, particle counts, elapsed time and drop sizes are illustrative. See the [Met Office explanation of cloud formation](https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/clouds) and the [College of DuPage guide to parcel stability](https://weather.cod.edu/sirvatka/parcel.html).
+
 ## Try it
 
 1. Pick **Fair weather**. Press **Launch** or step through the climb. The parcel starts at 0 ft. The two dots meet when temperature reaches the dew point, around 3,470 ft. Watch the gold pulses as droplets form and release heat.

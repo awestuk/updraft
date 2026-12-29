@@ -3,10 +3,11 @@ const fs = require('node:fs'),
 process.chdir(path.join(__dirname, '..'));
 const read = (p) => fs.readFileSync(p, 'utf8'),
   encode = (p) => fs.readFileSync(p).toString('base64');
-const scripts = ['physics', 'valley', 'clouds', 'visual', 'app', 'guide', 'particles', 'growth', 'boot'];
+const scripts = ['physics', 'valley', 'clouds', 'visual', 'app', 'guide', 'particles', 'growth', 'intro', 'boot'];
 const code = scripts.map((k) => read('src/' + k + '.js')).join('\n');
 new Function(code);
 let page = read('src/main.html')
+  .replace('/*INTRO*/', () => read('src/intro.css'))
   .replace('FONT', () => encode('assets/inter/inter-latin-wght-normal.woff2'))
   .replace('IMAGES', () =>
     JSON.stringify(

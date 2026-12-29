@@ -2,8 +2,7 @@
 function airSpeed(v) {
   return Math.sqrt(3 * 287.05 * (v.t + 273.15));
 }
-function relativeVolume(v) {
-  let g = model.data[0];
+function relativeVolume(v, g = model.data[0]) {
   return (((((v.t + 273.15) / (g.t + 273.15)) * g.p) / v.p) * (1 + v.vap / 622)) / (1 + g.vap / 622);
 }
 function makeGas() {
@@ -59,11 +58,11 @@ function advanceGas(gas, dist, n) {
     }
   }
 }
-function gasLens(c, gas, v, x, y, r, r0, time, boost) {
-  let ref = model.data[0],
+function gasLens(c, gas, v, x, y, r, r0, time, boost, profile = model) {
+  let ref = profile.data[0],
     fraction = clamp(v.cond / ref.vap);
   let amount = Math.round(clamp(25 * Math.sqrt(ref.vap / 11), 2, 44));
-  let wet = model.base !== null && v.z >= model.base;
+  let wet = profile.base !== null && v.z >= profile.base;
   let k = airSpeed(v) / airSpeed(ref);
   // In teaching mode magnify the fractional change relative to launch.
   let factor = boost ? Math.pow(k, 17) : k;

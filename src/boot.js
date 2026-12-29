@@ -76,6 +76,10 @@ function frame(now) {
   if (now - lastDraw < 32) return;
   let delta = Math.min((now - lastDraw) / 1000, 0.09);
   lastDraw = now;
+  if ($('lesson').open) {
+    lessonFrame(delta);
+    return;
+  }
   if (!W || (chartOn && !G) || document.hidden || $('dialog').open) return;
   if (play || !reduced) elapsed += delta;
   if (play) {
@@ -96,5 +100,6 @@ function frame(now) {
 document.fonts.ready.then(() => {
   rebuild();
   render();
+  setupLesson();
   requestAnimationFrame(frame);
 });

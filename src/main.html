@@ -392,11 +392,12 @@ dialog:has(#caseStudy){width:min(710px,96vw);padding:20px 22px}
 #land #skyOnly:hover,#land #skyOnly:focus-visible{background:#0a676a}
 #land #skyOnly svg{pointer-events:none}
 #land.unobstructed>:is(#thermo,#tags,#skyhead,#nowHeight){visibility:hidden}
+/*INTRO*/
 </style></head>
 <body>
 <header><div class="split wrap">
 <div class="row brand"><div class="logo"><svg width="30" height="30" viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 22h5q7 0 7-7V5m-6 6 6-6 6 6M3 16h3q5 0 5-5M10 27h4q8 0 8-9v-2m4 5q3-3 3-7" /></svg></div><div><small>CLOUD LAB</small><h1>Updraft</h1></div></div>
-<nav id="days" aria-label="Weather days"></nav><button id="guide" data-icon="book">Field guide</button>
+<nav id="days" aria-label="Weather days"></nav><div class="row helpButtons"><button id="startLesson" data-icon="play">Intro</button><button id="guide" data-icon="book">Field guide</button></div>
 </div></header>
 <main class="wrap">
 <div class="card">
@@ -441,6 +442,38 @@ dialog:has(#caseStudy){width:min(710px,96vw);padding:20px 22px}
 </section>
 <footer class="split"><span>Idealised parcel model · Heights above ground · For learning only</span><button class="ghost" id="method">How it works</button></footer>
 </main>
+<dialog id="lesson" aria-labelledby="lessonTitle" aria-describedby="lessonText">
+  <div class="split lessonHead">
+    <strong><span data-icon="fair"></span> How a cloud forms</strong>
+    <div id="lessonSteps" class="row"></div>
+    <button id="skipLesson">Skip intro <span data-icon="close"></span></button>
+  </div>
+  <div id="lessonView">
+    <canvas id="lessonSky" aria-hidden="true"></canvas>
+    <div id="lessonKey"><span>Other gases</span><span>Water vapour</span><span hidden>Droplets</span></div>
+    <button id="freezeLesson"></button>
+  </div>
+  <div class="lessonData">
+    <div>Height<b id="lessonFeet"></b></div>
+    <div>Parcel<b id="lessonTemp"></b></div>
+    <div>Outside<b id="lessonAir"></b></div>
+    <div>Dew point<b id="lessonDew"></b></div>
+    <div><span>Relative </span>humidity<b id="lessonRh"></b></div>
+  </div>
+  <div class="lessonCopy" aria-live="polite" aria-atomic="true">
+    <small id="lessonCount"></small>
+    <h2 id="lessonTitle"></h2>
+    <p id="lessonText"></p>
+  </div>
+  <div class="lessonActions">
+    <button id="lessonPrev" aria-label="Previous step"></button>
+    <div id="lessonScrub" class="row"><button id="lessonPlay"></button><input type="range" min="0" max="1000" id="lessonTime" aria-label="Scrub this step"></div>
+    <div id="lessonQuestion" class="row" hidden>
+      <button id="predictStop">It stops</button><button id="predictRise">It keeps rising</button>
+    </div>
+    <button class="primary" id="lessonNext"></button>
+  </div>
+</dialog>
 <dialog id="dialog"><div class="split"><h2 id="title"></h2><button class="square" id="close" aria-label="Close" data-icon="close"></button></div><div id="body"></div></dialog>
 <script>const assets=IMAGES;
  /*CODE*/
