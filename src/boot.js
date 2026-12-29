@@ -12,6 +12,14 @@ buildLand(0);
 choose(1);
 intro = true;
 render();
+$('skyOnly').onclick = () => {
+  const clear = $('land').classList.toggle('unobstructed');
+  $('skyOnly').innerHTML = icon(clear ? 'info' : 'fair') + (clear ? 'Show parcel' : 'Sky only');
+  $('skyOnly').title = clear
+    ? 'Show the parcel and labels'
+    : 'Hide the parcel and labels to watch the cloud grow';
+  render();
+};
 $('run').onclick = launch;
 $('restart').onclick = () => jump(0);
 $('scrub').oninput = (e) => jump(+e.target.value);
@@ -85,7 +93,7 @@ function frame(now) {
     render();
   } else if (!reduced) sky(model.at(z), elapsed);
 }
-Promise.allSettled([document.fonts.ready, ...pics.map((i) => i.decode())]).then(() => {
+document.fonts.ready.then(() => {
   rebuild();
   render();
   requestAnimationFrame(frame);

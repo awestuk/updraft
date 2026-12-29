@@ -31,6 +31,13 @@ function describeGrowth(v, layer, done, wet) {
       'The parcel can cool enough for cloud even while it is colder than the air outside. Its climb ends with the forced lift at ' +
       top +
       '.';
+  } else if (cloudStage(model, v.z, sY).anvil) {
+    title = done ? 'The tower has reached its top.' : 'An anvil begins to form.';
+    why = done
+      ? 'At ' +
+        top +
+        ' the parcel has cooled to the outside temperature. The rise stops and cloud spreads sideways into an anvil.'
+      : 'The parcel is losing its temperature advantage in more stable air. The updraught slows and the cloud starts to spread sideways.';
   } else if (done && model.stop !== null) {
     title = model.deep ? 'The tower has reached its top.' : 'Cloud growth stops here.';
     why =
@@ -119,8 +126,7 @@ function compareClouds() {
       let ceiling = current === 3 ? 40000 : 10000;
       let Y = (z) => d * 0.865 - (d * 0.78 * z) / ceiling;
       let bottom = Y(m.base),
-        y = Y(v.z),
-        depth = Math.max(1, bottom - y);
+        y = Y(v.z);
       c.fillStyle = grad(c, 0, 0, d, ['#245989', '#79b7e4', '#d9f2fb', '#fff2d4']);
       c.fillRect(0, 0, w, d);
       c.drawImage(land, 0, d * 0.25, w, d * 0.75);
@@ -128,9 +134,8 @@ function compareClouds() {
       c.fillStyle = '#ffc25780';
       c.fillRect(0, Y(m.s.base + 1000) - 1, w, Math.max(4, Y(m.s.base) - Y(m.s.base + 1000) + 2));
       if (v.z >= m.base) {
-        let height = Math.max(5, depth),
-          wide = Math.min(w * 0.94, Math.max(w * 0.3, depth * 2));
-        puff(c, i && h > 16000 ? 3 : 0, x, bottom, wide, height, 0.98);
+        const { age, unit, opacity } = cloudStage(m, v.z, Y);
+        drawVolume(c, 0, age, x, bottom, unit, opacity);
       }
       line(c, x, Y(0), x, y, '#d15c18', 2, [3, 2]);
       dot(c, x, y, 5, '#e95e23', '#fff', 2);

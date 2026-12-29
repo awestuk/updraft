@@ -388,6 +388,10 @@ dialog:has(#caseStudy){width:min(710px,96vw);padding:20px 22px}
  #twoDays{padding:0 7px}
  #layerNow b{white-space:normal}
 }
+#land #skyOnly{position:absolute;bottom:11px;left:15px;pointer-events:auto;border:1px solid #fff7;background:#0b2f43d9;box-shadow:0 1px 5px #132c4630;color:white;min-height:31px;padding:5px 10px;font-size:12px;gap:6px}
+#land #skyOnly:hover,#land #skyOnly:focus-visible{background:#0a676a}
+#land #skyOnly svg{pointer-events:none}
+#land.unobstructed>:is(#thermo,#tags,#skyhead,#nowHeight){visibility:hidden}
 </style></head>
 <body>
 <header><div class="split wrap">
@@ -402,6 +406,7 @@ dialog:has(#caseStudy){width:min(710px,96vw);padding:20px 22px}
 <div id="tags"></div><div id="nowHeight"></div>
 <div id="thermo"><div><i class="dot"></i><button class="term" id="parcelInfo" aria-label="What is an air parcel?" aria-haspopup="dialog">Parcel</button><b id="tempP"></b></div><div id="dewRow"><i class="dot dew"></i><button class="term" id="dewInfo" aria-label="What is the dew point?" aria-haspopup="dialog">Dew point</button><b id="tempD"></b></div><section id="bridge"><span id="bridgeDots"><i></i><i></i></span><span id="spread"></span></section><div><i class="dot env"></i>Outside<b id="tempA"></b></div>
 <section id="outcome" role="status" aria-atomic="true"><strong id="outcomeTitle"></strong><p id="outcomeDetail"></p></section><button class="term" id="stabilityInfo" aria-haspopup="dialog" aria-label="Explain stability at this height">Stability</button></div>
+<button id="skyOnly" data-icon="fair" title="Hide the parcel and labels to watch the cloud grow">Sky only</button>
 </section>
 <section hidden id="graph" class="board" tabindex="-1">
 <canvas id="chart" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Parcel height on temperature chart" aria-describedby="outcome"></canvas><button id="layer" aria-label="Explain stability at this height"></button>

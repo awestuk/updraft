@@ -1,13 +1,13 @@
 const fs = require('node:fs'),
   test = require('node:test'),
   assert = require('node:assert/strict');
-const { calculate, preset, days } = new Function(
-  fs.readFileSync('src/physics.js', 'utf8') + ';return {calculate,preset,days}',
+const { calculate, preset, days, cloudStage, volumeFrames } = new Function(
+  fs.readFileSync('src/physics.js', 'utf8') + ';return {calculate,preset,days,cloudStage,volumeFrames}',
 )();
 const runs = days.map((_, i) => calculate(preset(i)));
 test('The build contains all assets and compiles', () => {
   const page = fs.readFileSync('index.html', 'utf8');
-  assert.equal((page.match(/data:image\/png;base64,/g) || []).length, 6);
+  assert.equal((page.match(/data:image\/webp;base64,/g) || []).length, 72);
   assert.ok(page.includes('SIL OPEN FONT LICENSE'));
   new Function(page.split('<script>')[1].split('</script>')[0]);
 });
@@ -69,4 +69,42 @@ test('The paired ascents differ only in outside cooling above 3500 feet', () => 
   assert.equal(a.base, b.base);
   assert.ok(a.end < 8000 && b.end > 34000 && b.deep);
   assert.ok(b.at(a.end).gap > 2 && Math.abs(a.at(a.end).gap) < 0.001);
+});
+
+test('Cloud base gives only first wisps and reversing the climb restores the same volume', () => {
+  const y = (z) => 375 - (325 * z) / 40000;
+  for (const run of runs) {
+    if (!run.cloud) {
+      assert.equal(cloudStage(run, run.end, y).opacity, 0);
+      continue;
+    }
+    const stage = (h) => cloudStage(run, h, y);
+    assert.equal(stage(run.base - 1).opacity, 0);
+    assert.equal(stage(run.base).age, 6);
+    const climb = [];
+    for (let z = run.base; z < run.end; z += 200) {
+      const a = stage(z);
+      assert.equal(a.unit, stage(run.end).unit);
+      assert.ok(a.age >= (climb.at(-1)?.age || 0));
+      assert.equal(a.age, cloudStage(run, z, (v) => y(v) * 2).age);
+      climb.push({ ...a, z });
+    }
+    for (const { z, ...sample } of climb.reverse()) assert.deepEqual(stage(z), sample);
+  }
+});
+test('Only a deep tower nearing its actual stopping height can form an anvil', () => {
+  const y = (z) => 400 - z / 100,
+    storm = runs[4];
+  for (const run of runs.slice(0, 4)) assert.equal(cloudStage(run, run.end, y).anvil, false);
+  assert.equal(cloudStage(storm, 34000, y).anvil, false);
+  assert.equal(cloudStage(storm, 36000, y).anvil, true);
+  assert.equal(cloudStage({ ...storm, stop: null, end: 40000 }, 40000, y).anvil, false);
+  assert.equal(cloudStage(storm, storm.end, y).age, 360);
+});
+test('Adjacent volume samples stay in bounds through lateral outflow', () => {
+  assert.deepEqual(volumeFrames(0), { frame: 0, mix: 0 });
+  assert.deepEqual(volumeFrames(321), { frame: 52, mix: 0.5 });
+  assert.deepEqual(volumeFrames(324), { frame: 53, mix: 0 });
+  assert.deepEqual(volumeFrames(325), { frame: 53, mix: 0.5 });
+  assert.deepEqual(volumeFrames(360), { frame: 71, mix: 0 });
 });

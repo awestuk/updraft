@@ -175,3 +175,28 @@ function stability(v, profile = model) {
   const change = env - parcel;
   return { label, dry, moist, env, parcel, change };
 }
+
+// Illustration only. Reserve the final 36 units of growth for sideways
+// outflow near a high, modelled equilibrium level. A view limit is not a lid.
+function cloudStage(profile, altitude, Y) {
+  if (!profile.cloud || altitude < profile.base) return { age: 6, unit: 0, opacity: 0, anvil: false };
+  const extent = Y(profile.base) - Y(profile.end);
+  const mature = profile.deep && profile.stop !== null && profile.end >= 33500 && profile.depth >= 26500;
+  // Keep the same cloud shape when changing the height scale.
+  const depth = profile.depth;
+  const size = profile.forced ? depth / 38 : Math.min(depth / 24, 120 + depth / 100, 240 + depth / 350);
+  const finalAge = mature ? 360 : clamp(size, 6, 324);
+  const age = finalAge * clamp((altitude - profile.base) / profile.depth);
+  return {
+    age: Math.max(6, age),
+    unit: Math.max(0.12, extent / finalAge),
+    opacity: 0.34 + 0.66 * clamp(age / 18),
+    anvil: age > 324,
+  };
+}
+function volumeFrames(age) {
+  age = clamp(age, 6, 360);
+  const index = age <= 324 ? age / 6 - 1 : 53 + (age - 324) / 2;
+  const frame = Math.floor(index);
+  return { frame, mix: index - frame };
+}

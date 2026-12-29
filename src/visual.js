@@ -1,4 +1,3 @@
-const pics = assets.map((src) => Object.assign(new Image(), { src }));
 const A = '#df6021',
   B = '#097c9e',
   D = '#16836d',
@@ -217,69 +216,13 @@ function paintLandscape() {
     c.fillRect(0, 0, W, H);
   }
 }
-function puff(c, k, x, y, w, h, a) {
-  let im = pics[k];
-  if (!im.naturalWidth || h < 0.4) return;
-  c.globalAlpha = clamp(a);
-  let scale = [1.34, 1.38, 1.21, 1.21, 1.21, 1.92][k],
-    off = (0.051 * im.width) / im.height;
-  c.drawImage(im, x - w / 2, y - h * scale * (1 - off), w, h * scale);
-  c.globalAlpha = 1;
-}
-function clouds(c, v, time) {
-  let base = model.base;
-  if (!model.cloud || base > limit) return;
-  let top = preview || (!play && Math.abs(v.z - base) < 0.01) ? model.end : Math.min(model.end, v.z);
-  if (top < base) return;
-  let y = sY(base),
-    height = Math.max(16, y - sY(top)),
-    deep = model.deep,
-    dx = W * 0.011 * Math.sin(time * 0.19);
-  let fade = clamp(height / 22),
-    w = Math.min(W * 0.81, Math.max(105, Math.min(W * 0.14, 165), height * (deep ? 1.43 : 2.7)));
-  if (model.forced) {
-    for (let j = 0; j < 5; j++)
-      puff(
-        c,
-        5,
-        W * (j * 0.36 - 0.25) + dx,
-        y + Math.sin(j) * 3,
-        W * 1.26,
-        height * (0.92 + 0.08 * Math.sin(j)),
-        0.89 * fade,
-      );
-    return;
-  }
-  if (deep && top - base > 12500) {
-    let rain = clamp((top - base - 12500) / 8500);
-    c.save();
-    c.globalAlpha = rain * 0.65;
-    c.fillStyle = grad(c, 0, y, skyBottom, ['#102c49b0', '#2c536778', '#69859900']);
-    c.fillRect(W * 0.32, y, W * 0.39, skyBottom - y);
-    seed = 23;
-    for (let i = 0; i < 200; i++) {
-      let x = W * (0.32 + 0.38 * random()),
-        dy = (random() + time * (0.9 + random() * 0.5)) % 1;
-      let u = y + dy * (skyBottom - y);
-      line(c, x, u, x - 2, u + 8, '#e2f3ff90', 1);
-    }
-    c.restore();
-  }
-  let rise = clamp(height / 65);
-  puff(c, 0, W * 0.02 + dx, y, W * 0.38, Math.min(height * 0.56, W * 0.12), fade * 0.98);
-  puff(c, 1, W * 0.89 + dx, y, W * 0.37, Math.min(height * 0.43, W * 0.135), fade * 0.97);
-  puff(c, 1, W * 0.27 + dx, y, W * 0.22, Math.min(height * 0.25, W * 0.067), rise * 0.81);
-  let anvil = deep ? clamp((top - base - 9500) / 5000) : 0;
-  if (anvil < 1) puff(c, 0, orbX + dx * 0.42, y, w, height, fade * (1 - anvil));
-  if (anvil > 0) puff(c, 3, orbX + dx * 0.42, y, w, height * 0.94, fade * anvil);
-  if (height > 36) puff(c, 1, orbX - w * 0.19 + dx, y, w * 0.56, height * 0.34, 0.78 * rise);
-}
 function sky(v, time) {
   let c = $('sky').getContext('2d'),
     y = sY(v.z),
     x = orbX;
   c.drawImage(surface, 0, 0, W, H);
   clouds(c, v, time);
+  if ($('land').classList.contains('unobstructed')) return;
   let hints = [
     [model.base, '#135e777a'],
     [model.end, '#14375266'],
