@@ -16,6 +16,9 @@ function describeGrowth(v, layer, done, wet) {
   if (model.end === 0) {
     title = 'No climb.';
     why = 'This parcel needs heating or forced lift to leave the ground.';
+  } else if (done && wet && !model.cloud) {
+    title = 'Saturation at the stopping height.';
+    why = 'Further lift would allow condensation.';
   } else if (!model.cloud) {
     title = 'Clear sky.';
     why =
@@ -25,6 +28,10 @@ function describeGrowth(v, layer, done, wet) {
       (model.base === null
         ? 'it can reach its dew point.'
         : 'it reaches the cloud level at ' + ft(model.base) + '.');
+  } else if (v.z < s.lift && v.gap <= 0 && !model.forced) {
+    title = 'Lift helps the parcel through this layer.';
+    why =
+      'It is no warmer than the air around it here. If pushed far enough, it can become buoyant again.';
   } else if (model.forced) {
     title = 'Cloud needs a push.';
     why =
@@ -78,7 +85,7 @@ function describeGrowth(v, layer, done, wet) {
     why =
       model.stop === null
         ? 'The parcel is still warmer at the top of the model.'
-        : 'The parcel stays warmer than its surroundings up to ' +
+        : 'The parcel loses its remaining warmth advantage at ' +
           top +
           '. There the two temperatures meet.';
   }

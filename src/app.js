@@ -442,7 +442,7 @@ function render() {
       ? 'Climb continues above 40,000 ft'
       : model.cloud
         ? z < model.base
-          ? 'Cloud expected at ' + ft(model.base)
+          ? 'If lifted, cloud base near ' + ft(model.base)
           : 'Expected depth ' + ft(model.depth)
         : model.base === null
           ? 'Too dry to reach saturation'
@@ -524,14 +524,14 @@ function parcelOutcome(v, done, wet, atBase) {
         'stop',
         'The lift ends',
         wet
-          ? 'The cooler parcel will sink. Its droplets can evaporate as it warms.'
-          : 'The parcel is cooler than the air outside and will sink back down.',
+          ? 'The cooler parcel tends to sink. Any remaining droplets can evaporate as it warms.'
+          : 'The parcel is cooler than the air outside and tends to sink back down.',
       ];
     if (wet)
       return [
         'stop',
         'The rise stops',
-        'The parcel has cooled to the outside temperature, so stops rising.',
+        'The parcel has cooled to the outside temperature. Its buoyant rise stops here in this model.',
       ];
     return [
       'stop',
@@ -633,6 +633,10 @@ function explain(v, done, forced, wet) {
       h = 'Still rising at the top of the view';
       text =
         'The parcel remains warmer than the surrounding air. The model cannot tell us where it would stop.';
+    } else if (!model.cloud && wet) {
+      h = 'Just saturated';
+      text =
+        'The parcel reached its dew point as the lift ran out. Without further ascent it cannot build a cloud here.';
     } else if (!model.cloud) {
       h = model.end < 1 ? 'No initial lift' : 'Why the sky stays clear';
       text =
@@ -683,7 +687,7 @@ function explain(v, done, forced, wet) {
       (wet
         ? 'Water is condensing even though the air resists the climb.'
         : 'It would sink if released here.');
-  } else if (wet && model.deep) {
+  } else if (wet && model.deep && v.gap > 0) {
     ic = 'storm';
     const { parcel, env, change, label } = stability(v);
     const rates =
@@ -729,7 +733,7 @@ function explain(v, done, forced, wet) {
     h = 'Why a storm cloud can grow';
     ic = 'storm';
     text =
-      'Above cloud base, droplets release heat. The parcel will cool more slowly than its surroundings there, becoming increasingly buoyant. Tap Stability to see why.';
+      'At cloud base, condensation slows the cooling. Here the parcel initially gains warmth relative to the air outside. Tap Stability to see why.';
   } else if (z < 40) {
     h = s.heat ? 'A warm patch starts a thermal' : 'A mechanical push';
     text =

@@ -108,3 +108,19 @@ test('Adjacent volume samples stay in bounds through lateral outflow', () => {
   assert.deepEqual(volumeFrames(325), { frame: 53, mix: 0.5 });
   assert.deepEqual(volumeFrames(360), { frame: 71, mix: 0 });
 });
+test('Standard lapse and dry expansion are distinct. An inversion can stop rising warm air', () => {
+  const { ambient, stability } = new Function(
+    fs.readFileSync('src/physics.js', 'utf8') + ';return {ambient,stability}',
+  )();
+  const s = { ...preset(1), cap: 0, high: 1.98, low: 1.98, temp: 15, press: 1013.25 };
+  const model = calculate(s);
+  assert.ok(Math.abs(ambient(s, 0) - ambient(s, 1000) - 1.98) < 1e-6);
+  assert.ok(Math.abs(model.at(10000).p - 696.8) < 0.5);
+  const fair = runs[1],
+    v = fair.at(6800);
+  assert.ok(v.gap > 0);
+  assert.equal(stability(v, fair).label, 'Inversion');
+  assert.ok(stability(v, fair).change < 0);
+  const trapped = runs[2];
+  assert.ok(trapped.at(trapped.end).gap < 0 && trapped.cloud);
+});
