@@ -165,5 +165,8 @@ function stability(v) {
             : env < moist - 0.02
               ? 'Stable'
               : 'Moist neutral';
-  return { label, dry, moist, env };
+  const saturated = model.base !== null && v.z >= model.base;
+  const parcel = saturated ? moistRate(v.t, v.p) : DRY;
+  const change = env - parcel;
+  return { label, dry, moist, env, parcel, change };
 }

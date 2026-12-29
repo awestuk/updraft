@@ -344,6 +344,8 @@ footer{font-size:11px}
  #land .term svg{width:12px}
  #thermo b,.single #thermo b{font-size:10px;letter-spacing:-.25px}
 }
+#land #stabilityInfo{align-self:flex-start;color:#a8e8ff;font-size:12px;font-weight:600;gap:4px}
+@container(max-width:440px){#land #stabilityInfo{font-size:11px}#thermo #outcome p{line-height:1.27}}
 </style></head>
 <body>
 <header><div class="split wrap">
@@ -357,7 +359,7 @@ footer{font-size:11px}
 <div id="skyhead"><span id="stage">AIR PARCEL</span><h2 id="kind"></h2><p id="summary"></p></div>
 <div id="tags"></div><div id="nowHeight"></div>
 <div id="thermo"><div><i class="dot"></i><button class="term" id="parcelInfo" aria-label="What is an air parcel?" aria-haspopup="dialog">Parcel</button><b id="tempP"></b></div><div id="dewRow"><i class="dot dew"></i><button class="term" id="dewInfo" aria-label="What is the dew point?" aria-haspopup="dialog">Dew point</button><b id="tempD"></b></div><section id="bridge"><span id="bridgeDots"><i></i><i></i></span><span id="spread"></span></section><div><i class="dot env"></i>Outside<b id="tempA"></b></div>
-<section id="outcome" role="status" aria-atomic="true"><strong id="outcomeTitle"></strong><p id="outcomeDetail"></p></section></div>
+<section id="outcome" role="status" aria-atomic="true"><strong id="outcomeTitle"></strong><p id="outcomeDetail"></p></section><button class="term" id="stabilityInfo" aria-haspopup="dialog" aria-label="Explain stability at this height">Stability</button></div>
 </section>
 <section hidden id="graph" class="board" tabindex="-1">
 <canvas id="chart" role="slider" tabindex="0" aria-orientation="vertical" aria-label="Parcel height on temperature chart" aria-describedby="outcome"></canvas><button id="layer" aria-label="Explain stability at this height"></button>

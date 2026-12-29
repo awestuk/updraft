@@ -48,3 +48,18 @@ test('Moisture is conserved across all levels and presets', () => {
       assert.ok(Math.abs(v.vap + v.cond - r.at(0).vap) < 1e-5);
     }
 });
+test('A storm parcel first gains warmth relative to its surroundings, then loses it before it stops', () => {
+  const model = runs[4],
+    s = model.s;
+  const check = new Function(
+    'model',
+    's',
+    fs.readFileSync('src/physics.js', 'utf8') + ';return stability',
+  )(model, s);
+  let lower = model.at(10000),
+    upper = model.at(30000);
+  assert.equal(check(lower).label, 'Conditionally unstable');
+  assert.ok(check(lower).change > 0 && check(upper).change < 0);
+  assert.ok(upper.gap > 0);
+  assert.ok(Math.abs(model.at(model.end).gap) < 0.001);
+});

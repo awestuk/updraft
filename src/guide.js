@@ -198,9 +198,10 @@ $('guide').onclick = guide;
 $('water').onclick = water;
 $('energy').onclick = energy;
 $('method').onclick = method;
-$('layer').onclick = () => {
+$('stabilityInfo').insertAdjacentHTML('beforeend', icon('info', 14));
+$('stabilityInfo').onclick = $('layer').onclick = () => {
   let v = model.at(z),
-    { label, dry, moist, env } = stability(v);
+    { label, dry, moist, env, parcel, change } = stability(v);
   let msg =
     label === 'Inversion'
       ? 'Outside air warms as you climb. This strongly resists ascent.'
@@ -213,7 +214,11 @@ $('layer').onclick = () => {
             : 'One of the two rates is very close to that of the surrounding air. Air following that rate gains or loses little buoyancy in a short climb.';
   modal(
     label + ' at ' + ft(z),
-    `<p>Imagine taking a new pocket of air at the outside temperature here. Give it a small upward nudge. Would it come back down?</p>
+    `<p><b>Stability</b> describes how the air responds to a small upward push. A stable layer tends to send a displaced pocket back down. An unstable layer encourages it to keep rising.</p>
+ <h3>Our parcel at this height</h3>
+ <p>Over a short climb, our parcel cools at ${deg2(parcel)} per 1,000 ft. The outside air ${env < 0 ? 'warms' : 'cools'} at ${deg2(Math.abs(env))} per 1,000 ft. ${change > 0.02 ? 'The parcel gains warmth relative to the air around it.' : change < -0.02 ? 'The parcel loses warmth relative to the air around it.' : 'The temperature difference barely changes.'}</p>
+ <h3>What makes this layer ${label.toLowerCase()}?</h3>
+ <p>Start a new pocket at the outside temperature here and nudge it upwards. Its cooling rate depends on whether droplets are forming.</p>
  <div id="demo"><b>Local cooling rates per 1,000 ft</b>
  ${[
    ['Outside air', env, B],
@@ -236,7 +241,7 @@ $('layer').onclick = () => {
    .join('')}
  </div>
  <p>${msg}</p>
- <h3>What about our orange parcel?</h3>
+ <h3>Why the starting temperature matters</h3>
  <p>It arrived here with its own temperature, ${deg(v.t)}. Outside it is ${deg(v.a)}. ${Math.abs(v.gap) < 0.05 ? 'Their temperatures match, so there is little buoyancy.' : v.gap > 0 ? 'It can keep rising while it is warmer, even in a layer that erodes its advantage.' : 'It is cooler. Without a push it would tend to sink, even if another layer higher up favours growth.'}</p>
  <p>The rates describe this height. They can change before the next 1,000 ft.</p>
  <button id="read">Field guide</button>`,

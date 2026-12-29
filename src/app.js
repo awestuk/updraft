@@ -300,6 +300,11 @@ function stages() {
   if (model.end > 160) r.push([Math.min(model.end, model.base ?? model.end) * 0.48, 'Initial rise']);
   if (model.cloud) {
     r.push([model.base, 'Cloud base'], [model.base + model.depth * 0.5, 'Inside cloud']);
+    if (model.deep)
+      r.push(
+        [model.base + model.depth * 0.2, 'Lower tower'],
+        [model.base + model.depth * 0.82, 'Upper tower'],
+      );
     if (s.lift > model.base + 100 && s.lift < model.end - 100) r.push([s.lift, 'End of forced lift']);
   }
   if (model.end > 0) r.push([model.end, 'End of ascent']);
@@ -473,7 +478,7 @@ function render() {
     ? 'Parcel = dew point · ' + deg(v.t) + '  ↗'
     : 'Dew point ' + deg(v.d) + ' · ' + (spread < 0.05 ? '<0.1°C' : deg(spread)) + ' gap  ↗';
   let lapse = wet ? moistRate(v.t, v.p) : DRY;
-  $('rate').textContent = lapse.toFixed(1) + '°C / 1,000 ft';
+  $('rate').textContent = lapse.toFixed(model.deep ? 2 : 1) + '°C / 1,000 ft';
   $('heatBar').style.width = clamp(lapse / 3.1) * 100 + '%';
   $('heatText').textContent = wet
     ? 'Latent heat offsets ' + deg(v.t - v.dryT) + '  ↗'
@@ -555,6 +560,28 @@ function parcelOutcome(v, done, wet, atBase) {
         ? 'Droplets still release heat, but the parcel is almost as cool as the air outside.'
         : 'The temperatures are nearly equal. The parcel will stop short of its dew point.',
     ];
+  if (wet && model.deep) {
+    let { change, env } = stability(v);
+    if (change > 0.02)
+      return [
+        'cloud',
+        'Cloud growing',
+        'Droplets release heat. The parcel cools more slowly than the air outside, so it stays warmer and rises.',
+      ];
+    if (change < -0.02)
+      return [
+        'rise',
+        'Still rising',
+        env < 0
+          ? 'Outside air is getting warmer with height. The parcel is still warmer, but the gap is closing.'
+          : 'The parcel now cools faster than the air outside. It keeps rising while it’s warmer.',
+      ];
+    return [
+      'rise',
+      'Still rising',
+      'Both cool at about the same rate. The parcel is still warmer, so the cloud keeps growing.',
+    ];
+  }
   if (wet) return ['cloud', 'Still rising', 'The parcel is warmer than the air outside. ' + condensing];
   if (v.z < 1)
     return [
@@ -576,6 +603,9 @@ function updateOutcome(v, done, wet, atBase) {
   $('outcomeTitle').innerHTML =
     icon({ rise: 'up', lift: 'layers', cloud: 'drop', stop: 'pause' }[mode], 15) + title;
   $('outcomeDetail').textContent = detail;
+}
+function deg2(n) {
+  return n.toFixed(2) + '°C';
 }
 function explain(v, done, forced, wet) {
   let h,
@@ -646,6 +676,31 @@ function explain(v, done, forced, wet) {
       (wet
         ? 'Water is condensing even though the air resists the climb.'
         : 'It would sink if released here.');
+  } else if (wet && model.deep) {
+    ic = 'storm';
+    const { parcel, env, change, label } = stability(v);
+    const rates =
+      'Per 1,000 ft here, the parcel cools ' +
+      deg2(parcel) +
+      ' and the outside air ' +
+      (env < 0 ? 'warms ' : 'cools ') +
+      deg2(Math.abs(env)) +
+      '. ';
+    h =
+      change > 0.02
+        ? label === 'Conditionally unstable'
+          ? 'Conditional instability'
+          : 'The warmth gap grows'
+        : change < -0.02
+          ? 'The warmth gap shrinks'
+          : 'The rates nearly match';
+    text =
+      rates +
+      (change > 0.02
+        ? 'Condensation slows the parcel’s cooling. Its warmth advantage grows, driving the tower higher.'
+        : change < -0.02
+          ? 'The parcel is still ' + gap + ' warmer. It can keep rising until that advantage is gone.'
+          : 'The parcel stays about ' + gap + ' warmer and can keep rising.');
   } else if (wet) {
     ic = 'fire';
     h =
@@ -663,6 +718,11 @@ function explain(v, done, forced, wet) {
           (v.gap > 0.05
             ? 'It’s ' + gap + ' warmer than the air outside, so it can keep rising.'
             : 'It is close to the outside temperature. Buoyancy is nearly gone.');
+  } else if (model.deep && z < 40 && stability(model.at(model.base)).change > 0.02) {
+    h = 'Why a storm cloud can grow';
+    ic = 'storm';
+    text =
+      'Above cloud base, droplets release heat. The parcel will cool more slowly than its surroundings there, becoming increasingly buoyant. Tap Stability to see why.';
   } else if (z < 40) {
     h = s.heat ? 'A warm patch starts a thermal' : 'A mechanical push';
     text =
