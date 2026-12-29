@@ -346,6 +346,48 @@ footer{font-size:11px}
 }
 #land #stabilityInfo{align-self:flex-start;color:#a8e8ff;font-size:12px;font-weight:600;gap:4px}
 @container(max-width:440px){#land #stabilityInfo{font-size:11px}#thermo #outcome p{line-height:1.27}}
+#growth{display:flex;align-items:center;gap:21px;padding:12px 20px;border-top:1px solid #dce6e8;background:#eaf6f4;color:#184a4c;font-size:13px;line-height:1.5}
+#growthNote{flex:1;border-left:1px solid #bdd8d4;padding-left:19px}
+#growthTitle{font-weight:700}
+#layerNow{display:grid;grid-template-columns:1fr auto;text-align:left;gap:0 5px;padding:0;color:#0c615f}
+#layerNow span{grid-column:1/-1;font-weight:520;font-size:11px}
+#layerNow b{font-weight:680}
+#twoDays{color:#05685e;border-color:#add7ce;background:#ffffffbc}
+#twoDays:hover{background:white}
+#twoDays span{font-size:17px}
+dialog:has(#caseStudy){width:min(710px,96vw);padding:20px 22px}
+#caseStudy .pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#caseStudy article{border:1px solid #d1e0e5;border-radius:13px;overflow:hidden}
+#caseStudy header{padding:11px 13px;background:#f5fafc}
+#caseStudy header strong{display:block;font-size:15px;letter-spacing:-.2px}
+#caseStudy header span{font-size:12px;color:#365972}
+#caseStudy canvas{display:block;width:100%;height:clamp(171px,26vh,270px)}
+#caseStudy .position{padding:10px 12px;font-size:13px;line-height:1.5;color:#406073;min-height:65px}
+.position b{display:block;color:#113d53;font-size:15px}
+#caseStudy .markers{display:grid;grid-template-columns:repeat(4,1fr);gap:5px;margin:12px 0}
+.markers button{padding:4px;min-height:37px;white-space:normal}
+.markers button[aria-pressed="true"]{background:var(--teal);border-color:var(--teal);color:white}
+#caseStudy p{font-size:13px}
+#caseStudy #why{padding:12px 14px;background:#eaf6f4;border-radius:10px;color:#174b4c}
+#caseStudy .row{justify-content:space-between}
+@media(max-width:850px){
+ #growth{display:grid;grid-template-columns:1fr auto;gap:7px;padding:11px 13px}
+ #growthNote{grid-row:2;grid-column:1/-1;padding:0;border:0}
+ #layerNow{justify-self:start}
+ #twoDays,#layerNow{font-size:12px}
+}
+@media(max-width:500px){
+ dialog:has(#caseStudy){padding:14px 10px}
+ #caseStudy .pair{gap:5px}
+ #caseStudy header{padding:7px}
+ #caseStudy header strong,#caseStudy .position b{font-size:12px}
+ #caseStudy header span,.markers button,#caseStudy .position{font-size:11px}
+ #caseStudy .position{padding:8px}
+ #caseStudy p{line-height:1.4;font-size:12px}
+ #caseStudy .row button{font-size:11px;padding:5px 8px}
+ #twoDays{padding:0 7px}
+ #layerNow b{white-space:normal}
+}
 </style></head>
 <body>
 <header><div class="split wrap">
@@ -377,6 +419,11 @@ footer{font-size:11px}
 <button id="meet" data-icon="drop"><span id="meetText">Cloud base</span></button><input type="range" min="0" step="any" id="scrub" aria-label="Explore height above ground"><output id="alt"></output>
 <div class="row"><button id="toggleChart" data-icon="chart" aria-controls="graph" aria-pressed="false">Chart</button><select id="speed" aria-label="Ascent playback speed"><option value=".5">½×</option><option value="1" selected>1×</option><option value="2">2×</option></select><select id="scale" aria-label="Height scale"><option value="0">Auto height</option><option value="10000">10,000 ft</option><option value="20000">20,000 ft</option><option value="40000">40,000 ft</option></select></div>
 </div>
+<section id="growth" aria-label="Stability and cloud growth">
+<button id="layerNow" class="ghost" aria-haspopup="dialog"><span>Stability here</span><b id="layerName"></b></button>
+<div id="growthNote"><strong id="growthTitle"></strong> <span id="growthText"></span></div>
+<button id="twoDays" aria-haspopup="dialog">Cumulus vs storm <span aria-hidden="true">→</span></button>
+</section>
 <div id="info">
 <div id="coach" aria-live="off"><h3 id="headline"></h3><p id="story"></p></div>
 <button id="water" title="Experiment with humidity"><div class="stat" data-icon="drop">Relative humidity <b id="humidity"></b></div><div class="meter"><i id="wetBar"></i></div><p id="wetText"></p></button>

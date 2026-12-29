@@ -3,7 +3,7 @@ const fs = require('node:fs'),
 process.chdir(path.join(__dirname, '..'));
 const read = (p) => fs.readFileSync(p, 'utf8'),
   encode = (p) => fs.readFileSync(p).toString('base64');
-const scripts = ['physics', 'valley', 'visual', 'app', 'guide', 'particles', 'boot'];
+const scripts = ['physics', 'valley', 'visual', 'app', 'guide', 'particles', 'growth', 'boot'];
 const code = scripts.map((k) => read('src/' + k + '.js')).join('\n');
 new Function(code);
 let page = read('src/main.html')

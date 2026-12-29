@@ -148,9 +148,14 @@ function calculate(s) {
   return { s, data, at, base, end, stop, cloud, deep, forced, depth, kind, freeze, free, max };
 }
 
-function stability(v) {
+function compareProfiles() {
+  const fair = preset(1);
+  return [calculate(fair), calculate({ ...fair, high: 2.15 })];
+}
+
+function stability(v, profile = model) {
   // Compare a small upward displacement starting at the local ambient temperature.
-  let env = (ambient(s, v.z) - ambient(s, v.z + 1)) * 1000;
+  let env = (ambient(profile.s, v.z) - ambient(profile.s, v.z + 1)) * 1000;
   let dry = DRY,
     moist = moistRate(v.a, v.p);
   let label =
@@ -165,7 +170,7 @@ function stability(v) {
             : env < moist - 0.02
               ? 'Stable'
               : 'Moist neutral';
-  const saturated = model.base !== null && v.z >= model.base;
+  const saturated = profile.base !== null && v.z >= profile.base;
   const parcel = saturated ? moistRate(v.t, v.p) : DRY;
   const change = env - parcel;
   return { label, dry, moist, env, parcel, change };

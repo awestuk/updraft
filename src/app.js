@@ -485,6 +485,7 @@ function render() {
     : 'Dry rate fixed until saturation  ↗';
   explain(v, done, forced, wet);
   let layer = stability(v);
+  describeGrowth(v, layer, done, wet);
   let caption =
     layer.label +
     ' · Outside ' +
@@ -582,6 +583,12 @@ function parcelOutcome(v, done, wet, atBase) {
       'Both cool at about the same rate. The parcel is still warmer, so the cloud keeps growing.',
     ];
   }
+  if (wet && stability(v).env < 0)
+    return [
+      'rise',
+      'Slowing down',
+      'The outside air gets warmer with height. The parcel is losing the warmth that keeps it rising.',
+    ];
   if (wet) return ['cloud', 'Still rising', 'The parcel is warmer than the air outside. ' + condensing];
   if (v.z < 1)
     return [
@@ -690,9 +697,9 @@ function explain(v, done, forced, wet) {
       change > 0.02
         ? label === 'Conditionally unstable'
           ? 'Conditional instability'
-          : 'The warmth gap grows'
+          : 'The parcel gains buoyancy'
         : change < -0.02
-          ? 'The warmth gap shrinks'
+          ? 'The parcel loses buoyancy'
           : 'The rates nearly match';
     text =
       rates +

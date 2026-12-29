@@ -13,6 +13,8 @@ Download [index.html](index.html) and open the saved file in a modern browser. I
 3. Try **Trapped cloud** with and without forced lift. A cool parcel can form cloud when something pushes it upwards.
 4. Open **Hidden instability** and push the air through the warm lid by increasing forced lift to 6,000 ft. Compare the result with **Thunderstorm**.
 
+Choose **Cumulus vs storm** to send identical starting parcels through two skies. Change just the environmental lapse rate above 3,500 ft. Step through the shared cloud base, see why one ascent stops in the stable layer, then compare final heights on a common scale.
+
 Select the information icons beside Parcel and Dew point for an explanation at the current height. **Chart** shows the temperature profile and a hypothetical dry path. **Compare** shows the same mass of dry air at launch and higher up. Turn off **Exaggerate slowdown** to show proportional changes in molecular speed.
 
 ## Model and limits

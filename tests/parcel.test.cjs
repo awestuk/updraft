@@ -63,3 +63,10 @@ test('A storm parcel first gains warmth relative to its surroundings, then loses
   assert.ok(upper.gap > 0);
   assert.ok(Math.abs(model.at(model.end).gap) < 0.001);
 });
+test('The paired ascents differ only in outside cooling above 3500 feet', () => {
+  const [a, b] = new Function(fs.readFileSync('src/physics.js', 'utf8') + ';return compareProfiles()')();
+  assert.deepEqual({ ...a.s, high: b.s.high }, b.s);
+  assert.equal(a.base, b.base);
+  assert.ok(a.end < 8000 && b.end > 34000 && b.deep);
+  assert.ok(b.at(a.end).gap > 2 && Math.abs(a.at(a.end).gap) < 0.001);
+});
