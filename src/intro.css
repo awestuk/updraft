@@ -109,6 +109,9 @@ body:has(#lesson[open]) {
   background: #ffbd6c;
   margin-right: 6px;
 }
+#lessonKey.zoomed span:first-child:before {
+  background: #d4ae7a;
+}
 #lessonKey span:nth-child(2):before {
   background: #51ffec;
 }
@@ -118,7 +121,8 @@ body:has(#lesson[open]) {
 }
 .lessonData {
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
   background: #f1f7fa;
   padding: 13px 0;
   text-align: center;
@@ -146,6 +150,17 @@ body:has(#lesson[open]) {
 #lessonDew,
 #lessonRh {
   color: #007768;
+}
+#lessonRh {
+  position: relative;
+}
+#lessonRh::after {
+  content: '';
+  position: absolute;
+  inset: auto 12% -5px;
+  height: 4px;
+  border-radius: 4px;
+  background: linear-gradient(to right, #008979 var(--filled), #c2d8dc var(--filled));
 }
 .lessonCopy {
   padding: 21px var(--pad) 0;

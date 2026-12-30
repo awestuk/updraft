@@ -31,15 +31,33 @@ function lessonModel() {
     [
       'Cooling',
       'Two different cooling rates',
-      'Before cloud forms, the rising parcel cools by about 3°C per 1,000 ft. Here the air outside gets only 2.5°C colder per 1,000 ft. The parcel’s lead shrinks, but it stays warmer. Watch the humidity climb.',
-      'Find cloud base',
-      3000,
-      3.6,
+      'The rising parcel cools by about 3°C per 1,000 ft until cloud starts to form. On this day the air outside gets 2.5°C colder per 1,000 ft. The gap narrows, but the parcel is still warmer.',
+      'Zoom in on the water',
+      1500,
+      2,
     ],
     [
-      'Saturation',
-      'At the dew point',
-      'Relative humidity tells us how close the air is to saturation. The dew point is the temperature where that reading reaches 100%. It falls a little as pressure drops. Cool the parcel any further and droplets form.',
+      'Water vapour',
+      'Watch the turquoise dots',
+      'As the parcel cools, the water molecules slow down on average. Watch them stick to a tiny speck of dust, then break free again. The cooler it gets, the harder it is for them to escape.',
+      'Keep cooling',
+      2000,
+      4,
+    ],
+    [
+      'Humidity',
+      'How close are we to a cloud?',
+      'At 2,000 ft we have about 80% of the vapour needed for droplets to grow. We call that percentage relative humidity. As the parcel cools, it needs less vapour, so the percentage rises.',
+      'Take it to 100%',
+      3200,
+      4,
+    ],
+    [
+      'Cloud base',
+      'What happens at 100%?',
+      'At 100%, as many water molecules stick as escape. We call the temperature where they balance the dew point. Here it’s ' +
+        profile.at(base).t.toFixed(1) +
+        '°C. Cool it a little further. More molecules will stick than escape.',
       'Make a cloud',
       base,
       2.5,
@@ -47,7 +65,7 @@ function lessonModel() {
     [
       'Condensation',
       'A cloud appears',
-      'Some vapour condenses on tiny particles of dust. Droplets scatter light and we see a cloud. Most water stays as gas. The gold pulses show heat released by condensation. Cooling slows to about 1.5°C per 1,000 ft here.',
+      'Water molecules join together to form tiny liquid droplets. This is condensation. The droplets scatter light and we see a cloud. Most water stays as gas. Gold pulses show the heat released, slowing the cooling to about 1.5°C per 1,000 ft.',
       'Follow it to the top',
       base + 2000,
       4.4,
@@ -82,6 +100,50 @@ function lessonModel() {
     return { v, ray, heat };
   }
   return { profile, steps, sample };
+}
+
+// A magnified, illustrative view of exchange at the surface of a wet dust grain.
+// Each dot briefly sticks before leaving. The dwell time is exaggerated.
+function showExchange(c, x, y, radius, time, humidity) {
+  c.save();
+  c.translate(x, y);
+  c.scale(radius, radius);
+  dot(c, 0, 0, 0.98, '#0b2538dc');
+  glow(c, 0, 0, 0.94, '#1b7892af');
+  dot(c, 0, 0, 0.264, '#51ffec38', '#bdf8ff80', 0.01);
+  for (let j = 0; j < 11; j++) {
+    const a = j * 2.4,
+      d = j === 0 ? 0 : 0.135;
+    const u = d * Math.cos(a),
+      v = d * Math.sin(a);
+    const shade = c.createRadialGradient(u - 0.045, v - 0.05, 0, u, v, 0.135);
+    shade.addColorStop(0, '#ffe4b3');
+    shade.addColorStop(1, '#856246');
+    dot(c, u, v, j === 0 ? 0.15 : 0.112, shade);
+  }
+  const stay = 0.13 + 0.4 * clamp((humidity - 73) / 27);
+  for (let j = 0; j < 18; j++) {
+    const phase = ((time * 0.43 + j * 0.618) % 1) - 0.5;
+    const travel = clamp((Math.abs(phase) * 2 - stay) / (1 - stay));
+    const angle = (j * TAU) / 18 + phase * 0.45;
+    const d = 0.28 + travel * 0.68;
+    const u = d * Math.cos(angle),
+      v = d * Math.sin(angle);
+    c.globalAlpha = clamp((1 - travel) * 6);
+    if (travel > 0)
+      line(
+        c,
+        u,
+        v,
+        u - Math.sign(phase) * 0.1 * Math.cos(angle),
+        v - Math.sign(phase) * 0.1 * Math.sin(angle),
+        '#51ffec7a',
+        0.042,
+      );
+    dot(c, u, v, 0.046, '#51ffec');
+    dot(c, u - 0.013, v - 0.014, 0.016, '#e3ffff');
+  }
+  c.restore();
 }
 
 function lessonScene(canvas) {
@@ -189,6 +251,7 @@ function lessonScene(canvas) {
       );
     }
     gasLens(c, gas, v, lx, ly, radius, r0, clock, true, profile);
+    if (stepIndex >= 4 && stepIndex <= 6) showExchange(c, lx, ly, radius, clock, v.rh);
     function tag(text, x, y, col) {
       const fs = narrow ? 11 : 13;
       c.font = '650 ' + fs + 'px Inter, sans-serif';
@@ -204,7 +267,7 @@ function lessonScene(canvas) {
       stepIndex === 0
         ? 'Our parcel'
         : v.z === profile.base
-          ? '100% humidity'
+          ? '100% · Saturated'
           : v.gap < 0.05
             ? 'Same temperature'
             : deg(v.gap) + ' warmer';
@@ -258,6 +321,7 @@ function setupLesson() {
     const question = i === 2 && !answered;
     quiz.hidden = !question;
     next.hidden = question;
+    $('lessonRh').style.setProperty('--filled', v.rh + '%');
     modal.classList.toggle('atDew', v.z >= profile.base);
     modal.classList.toggle('atTop', v.z === profile.end);
   }
@@ -270,9 +334,17 @@ function setupLesson() {
     $('lessonCount').textContent = i + 1 + ' of ' + steps.length + '  ·  ' + step.topic;
     $('lessonTitle').textContent = step.title;
     $('lessonText').textContent = step.text;
+    // Only show a measurement once the lesson has introduced it.
+    const zoomed = i >= 4 && i <= 6;
+    $('lessonKey').classList.toggle('zoomed', zoomed);
+    $('lessonKey').firstElementChild.textContent = zoomed ? 'Dust' : 'Other gases';
+    $('lessonKey').children[1].textContent = zoomed ? 'Water molecules' : 'Water vapour';
+    $('lessonRh').parentElement.hidden = i < 5;
+    $('lessonDew').parentElement.hidden = i < 6;
     back.hidden = !i;
     $('lessonScrub').hidden = !i;
-    next.innerHTML = step.action + icon(i === 0 ? 'sun' : i === 4 ? 'fair' : 'arrow');
+    next.innerHTML =
+      step.action + icon(i === 0 ? 'sun' : step.height === profile.base ? 'fair' : 'arrow');
     $('skipLesson').innerHTML = (i === steps.length - 1 ? 'Close' : 'Skip intro') + icon('close');
     [...$('lessonSteps').children].forEach((button, j) => {
       button.classList.toggle('past', j < i);

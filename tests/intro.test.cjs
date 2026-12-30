@@ -26,9 +26,9 @@ test('Sunlight reaches the ground before heating, which changes humidity without
 test('The 1,000 ft prediction and two different temperature matches agree with the lesson', () => {
   let ground = sample(1, 1).v,
     question = sample(2, 1).v,
-    base = sample(4, 1).v,
-    cloud = sample(5, 1).v,
-    top = sample(6, 1).v;
+    base = sample(6, 1).v,
+    cloud = sample(7, 1).v,
+    top = sample(8, 1).v;
   close(question.z, 1000);
   close(ground.t - question.t, 3);
   close(ground.a - question.a, 2.5);
@@ -54,4 +54,16 @@ test('Scrubbing between adjacent scenes preserves temperature, humidity and wate
       close(v.cond + v.vap, profile.data[0].vap);
     }
   }
+});
+
+test('Relative humidity climbs without adding any water before cloud base', () => {
+  const from = sample(5, 0).v,
+    to = sample(5, 1).v;
+  close(from.z, 2000);
+  assert.equal(Math.round(from.rh), 80);
+  assert.equal(Math.round(to.rh), 96);
+  assert.ok(to.t < from.t);
+  close(to.vap, from.vap);
+  close(to.cond, 0);
+  close(sample(6, 1).v.rh, 100);
 });

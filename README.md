@@ -12,7 +12,7 @@ On first opening, follow a pocket of air from a sunlit field to the top of a fai
 
 Use **Intro** to replay the lesson without changing the simulator. Pause the animation or drag the timeline to examine a step. With reduced motion enabled, each step opens on its final frame. The browser remembers dismissal locally when storage is available. The standalone URL fragment `#intro` always opens the lesson.
 
-The close-up exaggerates changes in molecular speed. Colours, particle counts, elapsed time and drop sizes are illustrative. See the [Met Office explanation of cloud formation](https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/clouds) and the [College of DuPage guide to parcel stability](https://weather.cod.edu/sirvatka/parcel.html).
+The close-up exaggerates changes in molecular speed. The view of a speck of dust illustrates how [water molecules stick and escape](https://www.isu.edu/digitalatlas/climatology/) as the air cools. The time they spend on the surface is illustrative. Colours, particle counts, elapsed time and drop sizes are illustrative. See the [Met Office explanation of cloud formation](https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/clouds) and the [College of DuPage guide to parcel stability](https://weather.cod.edu/sirvatka/parcel.html).
 
 ## Try it
 
